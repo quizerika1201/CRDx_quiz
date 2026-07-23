@@ -26,7 +26,7 @@ def load_questions_from_sheet():
         client = gspread.authorize(creds)
         
         # スプレッドシート名（あらかじめ作成したもの）
-        sheet = client.open("kensa_quiz_db").worksheet("questions")
+        sheet = client.open("CRDx_quiz_db").worksheet("Questions")
         data = sheet.get_all_records()
         return pd.DataFrame(data)
     except Exception as e:
