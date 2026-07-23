@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import random
 
+
 # ページ設定
 st.set_page_config(page_title="検査学 資格試験対策クイズ", page_icon="🔬", layout="centered")
 
