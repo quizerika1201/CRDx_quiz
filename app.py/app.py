@@ -13,7 +13,6 @@ st.write("スプレッドシート連動型・ランダム出題＆弱点克服�
 @st.cache_data(ttl=60)
 def load_questions_from_sheet():
     try:
-        # Streamlit secretsに設定されたスプレッドシート情報を読み込む
         import gspread
         from google.oauth2.service_account import Credentials
         
@@ -25,19 +24,30 @@ def load_questions_from_sheet():
         creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
         client = gspread.authorize(creds)
         
-        # スプレッドシート名（あらかじめ作成したもの）
-        sheet = client.open("CRDx_quiz_db").worksheet("Questions")
-        data = sheet.get_all_records()
-        return pd.DataFrame(data)
+        # スプレッドシート名とタブ名で取得
+        spreadsheet = client.open("CRDx_quiz_db")
+        sheet = spreadsheet.worksheet("Questions")
+        
+        # セルのデータを直接DataFrameに変換する確実な方法
+        rows = sheet.get_all_values()
+        if len(rows) < 2:
+            return pd.DataFrame()
+        
+        header = rows[0]
+        data = rows[1:]
+        df = pd.DataFrame(data, columns=header)
+        
+        # idやanswerなどの列が存在するかチェック
+        required_cols = ['id', 'question', 'option1', 'option2', 'option3', 'option4', 'answer', 'explanation']
+        for col in required_cols:
+            if col not in df.columns:
+                st.error(f"エラー: スプレッドシートに '{col}' という見出しの列が見つかりません。")
+                return pd.DataFrame()
+                
+        return df
     except Exception as e:
         st.error(f"スプレッドシートの読み込みに失敗しました。設定を確認してください。\nエラー: {e}")
         return pd.DataFrame()
-
-df_questions = load_questions_from_sheet()
-
-if df_questions.empty:
-    st.warning("問題データが読み込まれていません。スプレッドシートの設定を確認してください。")
-    st.stop()
 
 # --- セッション状態の初期化 ---
 if "mode" not in st.session_state:
